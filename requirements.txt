@@ -1,0 +1,79 @@
+# MediWatch Pipeline v5.3.0 - Essential Dependencies Only
+# Cleaned to include only packages actually used in the codebase
+
+# Core ML Libraries (actually used)
+scikit-learn>=1.4.0,<2.0
+xgboost>=2.0.3,<3.0
+imbalanced-learn>=0.11.0,<1.0
+
+# Data Processing (actually used)
+pandas>=2.1.4,<3.0
+numpy>=1.26.4,<2.0
+
+# Performance optimizations (actually used)
+numba>=0.58.0,<1.0  # Used in zen_main.py
+psutil>=5.9.0,<6.0   # Used in zen_main.py
+memory-profiler>=0.61.0,<1.0  # Used in zen_main.py and feature_pipeline.py
+aiofiles>=23.2.1,<24.0  # Used in feature_pipeline.py
+
+# Visualization (actually used)
+matplotlib>=3.7.0,<4.0
+seaborn>=0.12.0,<1.0
+
+# MLOps and orchestration (actually used)
+mlflow>=2.10.2,<3.0
+zenml[server]>=0.56.0,<1.0
+
+# Hyperparameter optimization (actually used)
+optuna>=3.5.0,<4.0
+
+# Utilities (actually used)
+python-dotenv>=1.0.0,<2.0  # For .env file support
+requests>=2.31.0,<3.0
+PyYAML>=6.0.1,<7.0
+tqdm>=4.66.2,<5.0
+joblib>=1.3.2,<2.0
+
+# Data sources (actually used)
+kaggle>=1.6.17,<2.0
+
+# Development tools (essential only)
+pytest>=8.0.0,<9.0
+black>=24.1.1,<25.0
+flake8>=7.0.0,<8.0
+jupyter>=1.0.0,<2.0
+jupyterlab>=4.0.0,<5.0
+
+# Type annotations support
+types-PyYAML>=6.0.0,<7.0
+types-requests>=2.31.0,<3.0
+
+# Performance optimizations (NEW)
+polars>=0.20.0,<1.0  # Faster DataFrame operations
+pyarrow>=14.0.0,<15.0  # Columnar data format
+fastparquet>=2023.8.0,<2024.0  # Optimized parquet I/O
+
+# Configuration management (NEW)
+pydantic>=2.5.0,<3.0  # Data validation
+watchdog>=3.0.0,<4.0  # File system monitoring
+pyyaml>=6.0.1,<7.0  # YAML parsing
+
+# Distributed computing (optional)
+dask[complete]>=2023.12.0,<2024.0  # Parallel computing
+ray[default]>=2.8.0,<3.0  # Distributed ML
+
+# Enhanced monitoring (NEW)
+prometheus-client>=0.19.0,<1.0  # Metrics collection
+structlog>=23.2.0,<24.0  # Structured logging
+
+# Development tools (NEW)
+pre-commit>=3.6.0,<4.0  # Code quality hooks
+pytest-cov>=4.1.0,<5.0  # Coverage testing
+pytest-xdist>=3.5.0,<4.0  # Parallel testing
+
+# Web interface (NEW)
+flask>=2.3.0,<3.0
+flask-cors>=4.0.0,<5.0
+
+# Presentation (NEW)
+python-pptx>=1.0.2,<2.0

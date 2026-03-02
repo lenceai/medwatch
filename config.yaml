@@ -1,0 +1,336 @@
+# MediWatch Pipeline Configuration v5.2.0
+# Standardized configuration with enhanced model training
+
+# Version information
+version: "5.2.0"
+pipeline_name: "MediWatch ML Pipeline"
+
+# Core directories
+output_dir: "output"
+data_dir: "data"
+
+# Enhanced Performance settings
+performance:
+  parallel_jobs: -1  # Use all available CPU cores
+  batch_size: 1000
+  memory_optimization: true
+  caching_enabled: true
+  use_gpu: false  # Set to true if GPU available
+  max_memory_usage: "8GB"  # Maximum memory usage limit
+  
+  # Advanced performance optimizations
+  enable_distributed_computing: false
+  enable_performance_profiling: true
+  streaming_threshold_gb: 2.0
+  memory_cleanup_frequency: 10  # Clean memory every N operations
+  gpu_memory_limit: "4GB"
+  
+  # Data optimization
+  dtype_optimization: true
+  categorical_threshold: 0.5  # Convert to category if unique ratio < threshold
+  chunk_processing: true
+  
+  # Cache settings
+  cache_compression: true
+  cache_ttl_hours: 24
+  intelligent_cache_eviction: true
+
+# Data processing parameters
+data_processing:
+  train_size: 0.8
+  holdback_size: 0.2
+  random_seed: 42
+  correlation_threshold: 0.5
+  min_mutual_info_score: 0.01
+  max_features: 50
+  onehot_max_categories: 5
+  target_max_categories: 20
+  distribution_pvalue_threshold: 0.05
+  max_split_attempts: 5
+  log_level: "INFO"
+  save_intermediate: true
+  validation_checks: true  # Enable data validation
+
+# Enhanced MLflow settings
+mlflow:
+  tracking_uri: "output/training/mlruns"
+  experiment_name: "readmission_prediction_v5_2_0"
+  artifact_location: "output/training/artifacts"
+  registry_store_uri: "output/training/model_registry"
+  enable_autolog: true
+  log_system_metrics: true
+  log_model_signature: true
+  
+  # Model registry settings
+  model_registry:
+    stage_transitions: true
+    version_management: true
+    description_required: true
+  
+  # Tracking optimization
+  tracking:
+    batch_logging: true
+    async_logging: true
+    compression: true
+
+# Advanced model parameters
+model_params:
+  # XGBoost optimization
+  xgboost:
+    n_trials: 30  # Increased for better optimization
+    timeout: 900  # 15 minutes
+    early_stopping_rounds: 10
+    enable_categorical: true
+    tree_method: "hist"  # Faster training
+    
+  # CatBoost optimization  
+  catboost:
+    n_trials: 25
+    timeout: 600
+    early_stopping_rounds: 10
+    bootstrap_type: "Bayesian"
+    
+  # Random Forest optimization
+  random_forest:
+    n_trials: 20
+    timeout: 400
+    oob_score: true
+    
+  # Gradient Boosting optimization
+  gradient_boosting:
+    n_trials: 20
+    timeout: 400
+    warm_start: true
+
+# Enhanced feature selection
+feature_selection:
+  n_features: 20
+  methods:
+    - xgboost
+    - mutual_info
+    - correlation
+    - chi2  # New statistical method
+    - rfe   # Recursive feature elimination
+  
+  # Advanced feature engineering
+  feature_engineering:
+    polynomial_features: false
+    interaction_features: true
+    scaling_method: "standard"  # Options: standard, minmax, robust
+    outlier_detection: true
+    
+    # New advanced features
+    enable_log_transform: true
+    enable_binning: true
+    n_bins: 10
+    polynomial_degree: 2
+    enable_statistical_features: true  # mean, std, sum, etc.
+    
+  # Feature validation
+  validation:
+    check_feature_importance: true
+    check_correlation_matrix: true
+    check_feature_distribution: true
+
+# Model accuracy optimization settings
+model_accuracy:
+  # Ensemble configuration
+  ensemble:
+    enabled: true
+    size: 5
+    voting_strategy: "soft"  # Options: soft, hard
+    enable_stacking: true
+    enable_bagging: true
+    optimize_weights: true
+    
+  # Advanced feature selection
+  feature_optimization:
+    ensemble_selection: true
+    selection_methods: ["mutual_info", "rfe", "lasso"]
+    correlation_threshold: 0.95
+    variance_threshold: 0.01
+    
+  # Model calibration
+  calibration:
+    enabled: true
+    method: "isotonic"  # Options: isotonic, sigmoid
+    cv_folds: 5
+    
+  # Uncertainty estimation
+  uncertainty:
+    enabled: true
+    confidence_intervals: true
+    prediction_intervals: true
+    
+  # AutoML integration
+  automl:
+    enabled: false  # Enable for automated optimization
+    time_budget: 300  # seconds
+    frameworks: ["flaml"]  # Options: flaml, autosklearn
+    
+  # Advanced validation
+  validation:
+    strategy: "stratified_kfold"  # Options: stratified_kfold, time_series
+    cv_folds: 5
+    enable_nested_cv: true
+    optimize_threshold: true
+
+# Enhanced data splitting
+train_test_split:
+  test_size: 0.2
+  validation_size: 0.2  # Added validation split
+  random_state: 42
+  stratify: true
+  shuffle: true
+
+# SMOTE configuration for class imbalance
+smote:
+  enabled: true
+  sampling_strategy: "auto"
+  k_neighbors: 5
+  random_state: 42
+
+# Model ensemble settings
+ensemble:
+  enabled: false  # Enable for production
+  methods:
+    - voting
+    - stacking
+    - bagging
+  voting_strategy: "soft"
+  cv_folds: 5
+
+# Hyperparameter optimization
+hyperparameter_optimization:
+  framework: "optuna"  # Options: optuna, ray_tune
+  direction: "maximize"
+  metric: "roc_auc"
+  pruning: true
+  parallel_trials: true
+  storage_type: "sqlite"  # Options: sqlite, mysql, postgresql
+  
+  # Advanced optimization
+  optimization:
+    multi_objective: false
+    early_stopping: true
+    timeout_per_trial: 120  # seconds
+    memory_limit: "4GB"
+
+# Monitoring and logging
+monitoring:
+  log_level: "INFO"
+  enable_progress_bars: true
+  log_memory_usage: true
+  log_training_metrics: true
+  save_plots: true
+  plot_formats: ["png", "pdf"]
+  
+  # Performance monitoring
+  performance_monitoring:
+    track_cpu_usage: true
+    track_memory_usage: true
+    track_gpu_usage: false
+    profile_code: false  # Enable for debugging
+
+# Inference optimization
+inference:
+  batch_processing: true
+  parallel_prediction: true
+  cache_predictions: true
+  output_probabilities: true
+  confidence_intervals: true
+  
+  # Real-time inference
+  real_time:
+    enable_streaming: false
+    buffer_size: 1000
+    timeout: 30  # seconds
+
+# Enhanced Evidently Cloud Configuration
+evidently:
+  cloud:
+    url: "https://app.evidently.cloud"
+    token: "dG9rbgHC4ntGd3lLX5iJyHjYuLQXyUolvVCd7kWDFRa/60qwwgBQ2UKrhrNtn4wPKMPolCrAtiYLdzFo5dU+DUn/ToqAyLfzXr2nW6d7qXvsaw+9JR+9cLkYtnJyjiJ3gYDXpoks+621ufN9KzuGMzN+nFVuuQEYMdSN"
+    org_id: "019437b9-f11a-7c85-8e92-1cddf25801a0"
+  
+  # Drift detection settings
+  drift_detection:
+    reference_window: 30  # days
+    detection_window: 7   # days
+    confidence_level: 0.95
+    methods:
+      - kolmogorov_smirnov
+      - chi_square
+      - jensen_shannon
+    
+  # Monitoring reports
+  reports:
+    data_quality: true
+    data_drift: true
+    target_drift: true
+    model_performance: true
+    
+# Security and compliance
+security:
+  encrypt_models: false
+  hash_data: true
+  audit_logging: true
+  
+# Production settings
+production:
+  enable_monitoring: true
+  health_checks: true
+  auto_scaling: false
+  backup_models: true
+  model_versioning: true
+  
+  # API settings
+  api:
+    enable_cors: true
+    rate_limiting: true
+    authentication: false
+    ssl_enabled: false
+    
+# Development settings
+development:
+  debug_mode: false
+  fast_mode: false  # Reduced trials for testing
+  skip_validation: false
+  verbose_logging: false
+  
+# Cloud deployment (optional)
+cloud:
+  provider: null  # Options: aws, gcp, azure
+  region: null
+  instance_type: null
+  auto_scaling_config: null
+  
+# Resource limits
+resources:
+  max_cpu_cores: null  # null = use all available
+  max_memory_gb: 16
+  max_disk_gb: 100
+  timeout_minutes: 60
+
+# Backup and recovery
+backup:
+  enabled: true
+  frequency: "daily"
+  retention_days: 30
+  include_data: false  # Only models and configs
+  compression: true
+
+# Notifications
+notifications:
+  email:
+    enabled: false
+    smtp_server: null
+    recipients: []
+  
+  webhook:
+    enabled: false
+    url: null
+    
+  slack:
+    enabled: false
+    webhook_url: null

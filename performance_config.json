@@ -1,0 +1,17 @@
+{
+    "version": "5.2.0",
+    "performance": {
+        "parallel_jobs": -1,
+        "batch_size": 1000,
+        "memory_optimization": true,
+        "caching_enabled": true,
+        "use_gpu": false,
+        "max_memory_usage": "8GB"
+    },
+    "optimization": {
+        "enable_numba": true,
+        "enable_dask": false,
+        "garbage_collection_threshold": [700, 10, 10],
+        "cache_size_mb": 512
+    }
+}

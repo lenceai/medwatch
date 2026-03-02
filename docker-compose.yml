@@ -1,0 +1,199 @@
+version: '3.8'
+
+services:
+  # Main application
+  mediwatch-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: mediwatch-app
+    environment:
+      - ENVIRONMENT=development
+      - PYTHONPATH=/app
+      - NUMBA_CACHE_DIR=/app/output/.numba_cache
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - .:/app
+      - ./output:/app/output
+      - ./configs:/app/configs
+      - ~/.config/kaggle:/home/mediwatch/.kaggle:ro
+    ports:
+      - "8888:8888"  # Jupyter
+      - "8000:8000"  # API (if needed)
+    depends_on:
+      - mlflow
+      - postgres
+      - redis
+    networks:
+      - mediwatch-network
+    restart: unless-stopped
+
+  # MLflow tracking server
+  mlflow:
+    image: python:3.10-slim
+    container_name: mediwatch-mlflow
+    environment:
+      - MLFLOW_BACKEND_STORE_URI=postgresql://mlflow:mlflow@postgres:5432/mlflow
+      - MLFLOW_DEFAULT_ARTIFACT_ROOT=/mlflow/artifacts
+    volumes:
+      - mlflow_artifacts:/mlflow/artifacts
+      - ./mlflow_setup.py:/mlflow_setup.py
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+    command: >
+      bash -c "
+        pip install mlflow psycopg2-binary &&
+        mlflow server 
+          --backend-store-uri postgresql://mlflow:mlflow@postgres:5432/mlflow
+          --default-artifact-root /mlflow/artifacts
+          --host 0.0.0.0
+          --port 5000
+      "
+    networks:
+      - mediwatch-network
+    restart: unless-stopped
+
+  # PostgreSQL for MLflow backend
+  postgres:
+    image: postgres:15-alpine
+    container_name: mediwatch-postgres
+    environment:
+      - POSTGRES_USER=mlflow
+      - POSTGRES_PASSWORD=mlflow
+      - POSTGRES_DB=mlflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - mediwatch-network
+    restart: unless-stopped
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: mediwatch-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - mediwatch-network
+    restart: unless-stopped
+
+  # Monitoring with Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: mediwatch-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - mediwatch-network
+    restart: unless-stopped
+
+  # Grafana for visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: mediwatch-grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - mediwatch-network
+    restart: unless-stopped
+
+  # Testing service
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: mediwatch-tests
+    environment:
+      - ENVIRONMENT=testing
+      - PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+    volumes:
+      - .:/app
+      - test_coverage:/app/htmlcov
+    command: >
+      bash -c "
+        python -m pytest tests/ 
+          --cov=. 
+          --cov-report=html 
+          --cov-report=term-missing 
+          --cov-fail-under=80
+          --parallel
+          -v
+      "
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - mediwatch-network
+    profiles:
+      - testing
+
+  # Production service
+  mediwatch-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: mediwatch-production
+    environment:
+      - ENVIRONMENT=production
+      - PYTHONPATH=/app
+      - NUMBA_CACHE_DIR=/app/output/.numba_cache
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - ./output:/app/output
+      - ./configs:/app/configs:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mlflow
+      - postgres
+      - redis
+    networks:
+      - mediwatch-network
+    profiles:
+      - production
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '4'
+        reservations:
+          memory: 4G
+          cpus: '2'
+
+# Networks
+networks:
+  mediwatch-network:
+    driver: bridge
+
+# Volumes
+volumes:
+  postgres_data:
+  mlflow_artifacts:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+  test_coverage: 
